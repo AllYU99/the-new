@@ -1,0 +1,52 @@
+# ============================================================
+# 大麦网门票监控与抢票辅助 — 配置文件
+# 本代码仅供个人学习交流，严禁用于商业倒卖、黄牛行为或非法牟利。
+# ============================================================
+
+# ── 目标演出 ──
+target:
+  item_id: "1065987334662"       # 大麦商品ID (从 detail.damai.cn/item.htm?id=xxx 提取)
+  # perform_id 留空则自动取第一个场次
+  # sku_ids 留空则监控所有可售票档
+  perform_id: "277849146"
+  sku_ids:
+    - "6114460020975"            # 339元票档
+  # 价格区间过滤 (optional): 只监控 min_price ~ max_price 之间的票档
+  min_price: 0
+  max_price: 99999
+
+# ── 轮询参数 ──
+poll:
+  min_interval: 0.5              # 最小轮询间隔 (秒)
+  max_interval: 1.0              # 最大轮询间隔 (秒), 此范围内随机取值
+  jitter_ms: 100                 # ±随机抖动 (毫秒)
+
+  # 预热期 (开票前) 用较大间隔, 开票前 N 秒切换高频
+  warmup_interval: 2.0           # 预热期轮询间隔 (秒)
+  high_freq_switch: false        # 是否启用高频自动切换
+  high_freq_at: "2026-08-22 20:29:00"  # 开票前1分钟切换到高频
+
+# ── 网络 ──
+network:
+  user_agent_rotate: false       # 是否轮换 UA (开启后从 UA 池随机选取)
+  request_timeout: 8             # 单次请求超时 (秒)
+  max_consecutive_errors: 5      # 连续错误多少次触发 cookie 刷新
+
+# ── 通知 ──
+notify:
+  bark: ""                       # Bark 推送 key (逗号分隔多设备)
+  server_chan: ""                # Server酱 SendKey
+  # 两个都留空则只打印终端告警
+
+# ── 下单页 ──
+order:
+  enabled: true                  # 是否在检测到可售时自动打开下单页
+  url_template: "https://m.damai.cn/damai/confirm/item.html?itemId={item_id}&performId={perform_id}&skuId={sku_id}&from=app"
+  # 可替换为支付宝端链接以绕过部分风控:
+  # "https://render.alipay.com/p/s/s?itemId={item_id}&performId={perform_id}&skuId={sku_id}"
+
+# ── Cookie 刷新 (Playwright headless) ──
+cookie:
+  refresh_enabled: true          # 是否启用自动刷新 (首次启动必须开启)
+  playwright_cwd: "C:\\Users\\123\\.claude\\skills\\playwright"
+  cookie_file: "C:\\tmp\\damai-monitor-cookies.json"
